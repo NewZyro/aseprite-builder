@@ -95,13 +95,17 @@ jobs:
             wget https://github.com/aseprite/skia/releases/download/m124-08a5439a6b/Skia-Linux-Release-x64.zip
             unzip Skia-Linux-Release-x64.zip -d skia
           fi
-      - name: Install unzip (Windows)
+
+      # On Windows the runner's bash has no `unzip`, which breaks aseprite/get-ninja,
+      # so install ninja with Chocolatey there and use get-ninja everywhere else.
+      - name: Install ninja (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
-        run: choco install unzip -y --no-progress
+        run: choco install ninja -y --no-progress
+      - name: Install ninja (Mac/Linux)
+        if: runner.os != 'Windows'
+        uses: aseprite/get-ninja@main
 
-      - name: Install ninja
-      - uses: aseprite/get-ninja@main
       - uses: ilammy/msvc-dev-cmd@v1.13.0
         if: runner.os == 'Windows'
       - name: Generating Makefiles
